@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>曹長～２曹昇任試験学習ユニット(防衛出動)</title>
+    <style>
+        :root {
+            --sdf-blue: #00479d;
+            --sdf-light-blue: #e6f0ff;
+            --sdf-dark: #333333;
+            --success: #28a745;
+            --danger: #dc3545;
+            --white: #ffffff;
+            --gray: #f8f9fa;
+            --border: #dee2e6;
+        }
+
+        body {
+            font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "MS PGothic", "Arial", sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--gray);
+            color: var(--sdf-dark);
+            line-height: 1.6;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        /* ヘッダー */
+        header {
+            background-color: var(--sdf-blue);
+            color: var(--white);
+            padding: 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .header-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .disclaimer {
+            font-size: 0.7rem;
+            padding: 8px 15px;
+            background-color: #fff3cd;
+            color: #856404;
+            text-align: center;
+            border-bottom: 1px solid #ffeeba;
+        }
+
+        /* ナビゲーション */
+        .portal-nav {
+            background-color: var(--white);
+            padding: 10px 15px;
+            display: flex;
+            justify-content: flex-start;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .portal-link {
+            color: var(--sdf-blue);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background-color: var(--white);
+            border-bottom: 2px solid var(--sdf-blue);
+            position: sticky;
+            top: 50px;
+            z-index: 999;
+        }
+
+        .tab-item {
+            flex: 1;
+            padding: 12px 5px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: #666;
+            border-bottom: 4px solid transparent;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tab-item.active {
+            color: var(--sdf-blue);
+            border-bottom: 4px solid var(--sdf-blue);
+            background-color: var(--sdf-light-blue);
+        }
+
+        .tab-icon {
+            font-size: 1.2rem;
+        }
+
+        /* コンテンツエリア */
+        .container {
+            padding: 20px 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .pane {
+            display: none;
+        }
+
+        .pane.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 問題スタイル */
+        .question-card {
+            background-color: var(--white);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            border-left: 6px solid var(--sdf-blue);
+        }
+
+        .question-header {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .q-number {
+            background-color: var(--sdf-blue);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-right: 10px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .question-text {
+            font-size: 1rem;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .choices {
+            display: flex;
+            gap: 12px;
+            margin: 15px 0 10px 0;
+        }
+
+        .choice-btn {
+            flex: 1;
+            border: 2px solid var(--border);
+            background: var(--white);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--sdf-dark);
+            font-family: inherit;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            border-color: var(--sdf-blue);
+            background-color: var(--sdf-light-blue);
+        }
+
+        .choice-btn.selected-true { border-color: var(--success); background-color: #e8f5e9; color: var(--success); }
+        .choice-btn.selected-false { border-color: var(--danger); background-color: #ffebee; color: var(--danger); }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-size: 0.9rem;
+            border: 1px solid transparent;
+        }
+
+        .feedback.correct { display: block; background-color: #d4edda; color: #155724; border-color: #c3e6cb; }
+        .feedback.wrong { display: block; background-color: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+
+        .explanation-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            padding-bottom: 3px;
+        }
+
+        /* 条文表示 */
+        .law-box {
+            background-color: var(--white);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+        }
+
+        .law-label {
+            color: var(--sdf-blue);
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+            border-left: 4px solid var(--sdf-blue);
+            padding-left: 10px;
+        }
+
+        .law-content {
+            background-color: #f1f3f5;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+            margin-bottom: 20px;
+        }
+
+        .card-summary {
+            background-color: var(--sdf-light-blue);
+            border: 1px solid #b8daff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-weight: bold;
+            color: var(--sdf-blue);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .point-list {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .point-list li {
+            margin-bottom: 8px;
+        }
+
+        /* フッターボタン */
+        .action-area {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 30px;
+            padding-bottom: 40px;
+        }
+
+        .btn-reset {
+            background-color: #6c757d;
+            color: white;
+            padding: 14px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            width: 100%;
+        }
+
+        .btn-portal-fixed {
+            background-color: var(--sdf-blue);
+            color: white;
+            padding: 14px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            text-decoration: none;
+            display: block;
+            width: calc(100% - 28px);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        /* 穴埋め特有 */
+        .fill-blank {
+            color: var(--sdf-blue);
+            text-decoration: underline;
+            font-weight: bold;
+            padding: 0 5px;
+        }
+
+        /* レスポンシブ調整 */
+        @media (min-width: 600px) {
+            .action-area {
+                flex-direction: row;
+            }
+            .btn-portal-fixed, .btn-reset {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 class="header-title">曹長～２曹昇任試験学習ユニット(防衛出動)</h1>
+</header>
+<div class="disclaimer">
+    ※本サイトは一般公開資料に基づきAIが作成した個人用の学習用コンテンツです。特定の組織の公式見解や実際の試験問題を示すものではありません。
+</div>
+
+<div class="portal-nav">
+    <a href="https://sites.google.com/view/23portal/%E3%83%9B%E3%83%BC%E3%83%A0" class="portal-link">
+        🏠 ポータルへ戻る
+    </a>
+</div>
+
+<nav class="nav-tabs">
+    <div class="tab-item active" onclick="showPane('ox-quiz')">
+        <span class="tab-icon">✅</span>
+        <span>◯✖問題</span>
+    </div>
+    <div class="tab-item" onclick="showPane('fill-quiz')">
+        <span class="tab-icon">📝</span>
+        <span>穴埋め問題</span>
+    </div>
+    <div class="tab-item" onclick="showPane('law-view')">
+        <span class="tab-icon">📖</span>
+        <span>条文確認</span>
+    </div>
+</nav>
+
+<div class="container">
+    
+    <!-- Part 1: OX Quiz -->
+    <div id="ox-quiz" class="pane active">
+        <div id="ox-container"></div>
+        <div class="action-area">
+            <button class="btn-reset" onclick="initOX()">もう一度解く（リセット）</button>
+            <a href="https://sites.google.com/view/23portal/%E3%83%9B%E3%83%BC%E3%83%A0" class="btn-portal-fixed">ポータルへ戻る</a>
+        </div>
+    </div>
+
+    <!-- Part 2: Fill-in-the-blank Quiz -->
+    <div id="fill-quiz" class="pane">
+        <div id="fill-container"></div>
+        <div class="action-area">
+            <button class="btn-reset" onclick="initFill()">もう一度解く（リセット）</button>
+            <a href="https://sites.google.com/view/23portal/%E3%83%9B%E3%83%BC%E3%83%A0" class="btn-portal-fixed">ポータルへ戻る</a>
+        </div>
+    </div>
+
+    <!-- Part 3: Law Confirmation -->
+    <div id="law-view" class="pane">
+        <div class="law-box">
+            <span class="law-label">自衛隊法 第七十六条（原文）</span>
+            <div class="law-content">第七十六条　内閣総理大臣は、次に掲げる事態に際して、我が国を防衛するため必要があると認める場合には、自衛隊の全部又は一部の出動を命ずることができる。この場合においては、武力攻撃事態等及び存立危機事態における我が国の平和と独立並びに国及び国民の安全の確保に関する法律（平成十五年法律第七十九号）第九条の定めるところにより、国会の承認を得なければならない。
+一　我が国に対する外部からの武力攻撃が発生した事態又は我が国に対する外部からの武力攻撃が発生する明白な危険が切迫していると認められるに至つた事態
+二　我が国と密接な関係にある他国に対する武力攻撃が発生し、これにより我が国の存立が脅かされ、国民の生命、自由及び幸福追求の権利が根底から覆される明白な危険がある事態
+２　内閣総理大臣は、出動の必要がなくなつたときは、直ちに、自衛隊の撤収を命じなければならない。</div>
+
+            <div class="card-summary">
+                <div class="card-title">📌 防衛出動（第76条）の要旨</div>
+                <ul class="point-list">
+                    <li><strong>発令権者：</strong>内閣総理大臣（防衛大臣ではない）</li>
+                    <li><strong>発令形式：</strong>「命ずることができる」（任意規定）</li>
+                    <li><strong>撤収要件：</strong>必要消滅時は「直ちに」撤収命令（義務規定）</li>
+                    <li><strong>国会手続：</strong>事態対処法第9条に基づく承認が必要</li>
+                </ul>
+            </div>
+
+            <div class="card-summary" style="background-color: #fff3cd; border-color: #ffeeba;">
+                <div class="card-title" style="color: #856404;">💡 試験対策のポイント</div>
+                <ul class="point-list">
+                    <li><strong>主体の引っかけ：</strong>「防衛大臣は～」とあれば誤り。</li>
+                    <li><strong>義務規定の引っかけ：</strong>出動は「できる」だが、撤収は「しなければならない」。</li>
+                    <li><strong>用語の引惑：</strong>撤収の期限は「速やかに」ではなく「直ちに」。</li>
+                    <li><strong>対象事態：</strong>第1号事態は攻撃の「発生」と「明白な危険の切迫」の双方を含む。</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    （個人学習用メモ）
+</footer>
+
+<script>
+    // --- クイズデータ ---
+    const oxDataOriginal = [
+        { q: "防衛出動を命ずることができる権限者は、事態の緊急性に鑑み、防衛大臣である。", a: false, ex: "自衛隊法第76条第1項に基づき、防衛出動の命令権者は内閣総理大臣である。" },
+        { q: "内閣総理大臣は、防衛出動を命ずる際、事態対処法第9条の定めるところにより、国会の承認を得なければならない。", a: true, ex: "自衛隊法第76条第1項（後段）に基づき、国会の承認取得は法的義務である。" },
+        { q: "防衛出動は自衛隊の全部を対象とする必要があり、一部のみを出動させることは認められない。", a: false, ex: "自衛隊法第76条第1項に基づき、「自衛隊の全部又は一部」の出動を命ずることができる。" },
+        { q: "我が国に対する外部からの武力攻撃が発生する明白な危険が切迫していると認められる事態は、防衛出動（第1号事態）の対象となる。", a: true, ex: "自衛隊法第76条第1項第1号の規定により、予測事態も含まれる。" },
+        { q: "存立危機事態（第2号事態）とは、他国に対する武力攻撃が発生し、これにより我が国の存立が脅かされる事態を指す。", a: true, ex: "自衛隊法第76条第1項第2号の規定通りである。" },
+        { q: "内閣総理大臣は、防衛出動の必要がなくなったときは、直ちに自衛隊の撤収を命じなければならない。", a: true, ex: "自衛隊法第76条第2項に基づき、撤収は義務規定（～しなければならない）である。" },
+        { q: "出動の必要がなくなった際の撤収命令について、法律上の文言は「命ずることができる」とされている。", a: false, ex: "自衛隊法第76条第2項に基づき、撤収命令は「命じなければならない」という義務規定である。" },
+        { q: "存立危機事態において、国民の幸福追求の権利が「侵害される恐れ」がある場合は、防衛出動の要件を満たす。", a: false, ex: "自衛隊法第76条第1項第2号に基づき、権利が「根底から覆される明白な危険」があることが要件である。" },
+        { q: "第76条第1項に基づく防衛出動命令は、法律上「命じなければならない」という義務規定となっている。", a: false, ex: "自衛隊法第76条第1項に基づき、出動命令は「命ずることができる」という任意規定である。" },
+        { q: "防衛出動の承認手続について、自衛隊法第76条第1項では「事態対処法第9条の定めるところにより」と規定している。", a: true, ex: "条文の参照規定の通りである。" }
+    ];
+
+    const fillDataOriginal = [
+        { text: "（　）は、我が国を防衛するため必要があると認める場合には、自衛隊の出動を命ずることができる。", c: ["内閣総理大臣", "防衛大臣"], a: "内閣総理大臣", ex: "自衛隊法第76条第1項：権限者は内閣総理大臣。" },
+        { text: "防衛出動の際、事態対処法第（　）条の定めるところにより、国会の承認を得なければならない。", c: ["九", "七"], a: "九", ex: "自衛隊法第76条第1項：承認手続の根拠条文。" },
+        { text: "自衛隊の（　）の出動を命ずることができる。", c: ["全部又は一部", "主要な部隊"], a: "全部又は一部", ex: "自衛隊法第76条第1項：部隊運用の柔軟性。" },
+        { text: "我が国に対する外部からの武力攻撃が（　）事態は、第1号事態に含まれる。", c: ["発生した", "予見される"], a: "発生した", ex: "自衛隊法第76条第1項第1号：発生した事態、または明白な危険の切迫。" },
+        { text: "他国への攻撃により、国民の生命、自由及び幸福追求の権利が（　）明白な危険がある事態を第2号事態という。", c: ["根底から覆される", "著しく侵害される"], a: "根底から覆される", ex: "自衛隊法第76条第1項第2号に基づく法的定義。" },
+        { text: "内閣総理大臣は、出動の必要がなくなつたときは、（　）、撤収を命じなければならない。", c: ["直ちに", "速やかに"], a: "直ちに", ex: "自衛隊法第76条第2項：撤収時期の指定用語。" },
+        { text: "出動については「（　）」とされるが、撤収については「命じなければならない」とされている。", c: ["命ずることができる", "命ずべきものとする"], a: "命ずることができる", ex: "自衛隊法第76条第1項・第2項：任意と義務の対比。" },
+        { text: "我が国に対する外部からの武力攻撃が発生する（　）が切迫している事態は第1号に該当する。", c: ["明白な危険", "重大な懸念"], a: "明白な危険", ex: "自衛隊法第76条第1項第1号の厳密な用語。" },
+        { text: "第2号事態では、我が国と（　）他国に対する武力攻撃が発生している必要がある。", c: ["密接な関係にある", "同盟関係にある"], a: "密接な関係にある", ex: "自衛隊法第76条第1項第2号に基づく存立危機事態の定義。" },
+        { text: "防衛出動を命ずる際、国及び国民の安全の確保に関する法律（平成15年法律第（　）号）の適用を受ける。", c: ["七十九", "百"], a: "七十九", ex: "自衛隊法第76条第1項に記載される法律番号。" }
+    ];
+
+    // --- ロジック ---
+
+    function showPane(id) {
+        document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelector(`.tab-item[onclick="showPane('${id}')"]`).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    // シャッフル関数
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[array[j]]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function initOX() {
+        const container = document.getElementById('ox-container');
+        container.innerHTML = '';
+        const data = shuffle([...oxDataOriginal]);
+        
+        data.forEach((d, i) => {
+            // 選択肢ボタンのセット
+            const buttons = [
+                { text: "〇 正しい", val: true },
+                { text: "✖ 誤り", val: false }
+            ];
+            shuffle(buttons); // ボタン配置のランダム化
+
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.innerHTML = `
+                <div class="question-header">
+                    <span class="q-number">第 ${i + 1} 問</span>
+                    <span class="question-text">${d.q}</span>
+                </div>
+                <div class="choices">
+                    <button class="choice-btn" onclick="checkOX(${i}, ${buttons[0].val}, this)">${buttons[0].text}</button>
+                    <button class="choice-btn" onclick="checkOX(${i}, ${buttons[1].val}, this)">${buttons[1].text}</button>
+                </div>
+                <div id="ox-feedback-${i}" class="feedback"></div>
+            `;
+            // 判定用の正答・解説をデータ属性として保持
+            card.dataset.ans = d.a;
+            card.dataset.ex = d.ex;
+            container.appendChild(card);
+        });
+    }
+
+    function checkOX(idx, userAns, btn) {
+        const card = btn.closest('.question-card');
+        const feedback = card.querySelector('.feedback');
+        const correct = card.dataset.ans === "true";
+        const btns = btn.parentElement.querySelectorAll('.choice-btn');
+        
+        btns.forEach(b => b.disabled = true);
+
+        if (userAns === correct) {
+            btn.classList.add('selected-true');
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = `<span class="explanation-title">✅ 正答</span>自衛隊法第76条に基づき妥当である。<br><small>${card.dataset.ex}</small>`;
+        } else {
+            btn.classList.add('selected-false');
+            feedback.className = 'feedback wrong';
+            feedback.innerHTML = `<span class="explanation-title">❌ 誤答</span>自衛隊法第76条の規定に照らし誤りである。<br><small>${card.dataset.ex}</small>`;
+        }
+    }
+
+    function initFill() {
+        const container = document.getElementById('fill-container');
+        container.innerHTML = '';
+        const data = shuffle([...fillDataOriginal]);
+        
+        data.forEach((d, i) => {
+            const isSwapped = Math.random() > 0.5;
+            const choices = isSwapped ? [d.c[1], d.c[0]] : [d.c[0], d.c[1]];
+            
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            const displayTxt = d.text.replace("（　）", "<span class='fill-blank'>[ ？ ]</span>");
+            card.innerHTML = `
+                <div class="question-header">
+                    <span class="q-number">第 ${i + 1} 問</span>
+                    <span class="question-text">${displayTxt}</span>
+                </div>
+                <div class="choices">
+                    <button class="choice-btn" onclick="checkFill(${i}, '${choices[0]}', this)">[ A ] ${choices[0]}</button>
+                    <button class="choice-btn" onclick="checkFill(${i}, '${choices[1]}', this)">[ B ] ${choices[1]}</button>
+                </div>
+                <div id="fill-feedback-${i}" class="feedback"></div>
+            `;
+            card.dataset.ans = d.a;
+            card.dataset.ex = d.ex;
+            container.appendChild(card);
+        });
+    }
+
+    function checkFill(idx, userAns, btn) {
+        const card = btn.closest('.question-card');
+        const feedback = card.querySelector('.feedback');
+        const correct = card.dataset.ans;
+        const btns = btn.parentElement.querySelectorAll('.choice-btn');
+        
+        btns.forEach(b => b.disabled = true);
+
+        if (userAns === correct) {
+            btn.classList.add('selected-true');
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = `<span class="explanation-title">✅ 正解</span>自衛隊法第76条の規定に合致する。<br><small>${card.dataset.ex}</small>`;
+        } else {
+            btn.classList.add('selected-false');
+            feedback.className = 'feedback wrong';
+            feedback.innerHTML = `<span class="explanation-title">❌ 不正解</span>自衛隊法第76条の定めに照らし不適切である。<br><small>${card.dataset.ex}</small>`;
+        }
+    }
+
+    // 起動時
+    window.onload = () => {
+        initOX();
+        initFill();
+    };
+</script>
+
+</body>
+</html>
